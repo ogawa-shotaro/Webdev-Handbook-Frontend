@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web開発ハンドブック（フロントエンド）</title>
+  <style>
+    :root {
+      --blue-dark:  #1e3a5f;
+      --blue-mid:   #1d4ed8;
+      --blue-main:  #3b82f6;
+      --blue-light: #93c5fd;
+      --blue-pale:  #dbeafe;
+      --blue-bg:    #f0f6ff;
+      --text-dark:  #1e293b;
+      --text-mid:   #334155;
+      --text-light: #f8faff;
+      --border:     #bfdbfe;
+      --code-bg:    #f1f5f9;
+      --shadow:     rgba(59,130,246,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      background: var(--blue-bg);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── サイドナビ ── */
+    #sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: var(--blue-dark);
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      box-shadow: 2px 0 12px var(--shadow);
+    }
+
+    #sidebar h1 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue-pale);
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid #2d5a8e;
+      line-height: 1.5;
+      letter-spacing: 0.05em;
+    }
+
+    #sidebar nav ul {
+      list-style: none;
+      padding: 8px 0 24px;
+    }
+
+    /* グループ見出し */
+    #sidebar nav ul li.nav-group {
+      padding: 16px 20px 6px;
+      font-size: 0.70rem;
+      font-weight: 700;
+      color: #60a5fa;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-top: 1px solid #2d5a8e;
+      margin-top: 6px;
+    }
+
+    #sidebar nav ul li.nav-group:first-child {
+      border-top: none;
+      margin-top: 0;
+    }
+
+    #sidebar nav ul li a {
+      display: block;
+      padding: 10px 22px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.91rem;
+      transition: background 0.2s, color 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    #sidebar nav ul li a:hover,
+    #sidebar nav ul li a.active {
+      background: #2563eb;
+      color: #fff;
+      border-left-color: var(--blue-light);
+    }
+
+    /* ── メインコンテンツ ── */
+    #main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 48px 56px;
+      max-width: 980px;
+    }
+
+    /* ── ローディング ── */
+    #loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      color: var(--blue-mid);
+      font-size: 1rem;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--blue-pale);
+      border-top-color: var(--blue-main);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── セクションヘッダー ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--blue-light);
+    }
+
+    .section-header .icon {
+      width: 44px;
+      height: 44px;
+      background: var(--blue-main);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    /* ── カード ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--blue-mid);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 1em;
+      background: var(--blue-main);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .card h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      line-height: 1.85;
+      color: var(--text-mid);
+    }
+
+    /* ── コードブロック ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+
+    code {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      color: var(--blue-dark);
+    }
+
+    p > code, li > code, td > code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.85em;
+    }
+
+    /* ── リスト ── */
+    ul.list, ol.list {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+
+    ul.list li, ol.list li {
+      font-size: 0.93rem;
+      line-height: 1.85;
+      color: var(--text-mid);
+      margin-bottom: 4px;
+    }
+
+    /* ── バッジ ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .badge-blue   { background: var(--blue-pale); color: var(--blue-dark); }
+    .badge-yellow { background: #fef9c3; color: #92400e; }
+    .badge-green  { background: #dcfce7; color: #14532d; }
+    .badge-red    { background: #fee2e2; color: #7f1d1d; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+
+    /* ── テーブル ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 14px 0;
+    }
+
+    th {
+      background: var(--blue-main);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-mid);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: var(--blue-pale); }
+
+    /* ── ヒントボックス ── */
+    .tip {
+      background: var(--blue-pale);
+      border-left: 4px solid var(--blue-main);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: var(--text-mid);
+      line-height: 1.7;
+    }
+
+    .tip strong { color: var(--blue-dark); }
+
+    /* 警告ボックス */
+    .warn {
+      background: #fff7ed;
+      border-left: 4px solid #f97316;
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: #7c2d12;
+      line-height: 1.7;
+    }
+
+    .warn strong { color: #9a3412; }
+
+    /* スクロールバー */
+    #sidebar::-webkit-scrollbar { width: 5px; }
+    #sidebar::-webkit-scrollbar-track { background: var(--blue-dark); }
+    #sidebar::-webkit-scrollbar-thumb { background: #2d5a8e; border-radius: 3px; }
+
+    @media (max-width: 700px) {
+      #sidebar { width: 100%; height: auto; position: relative; }
+      #main { margin-left: 0; padding: 24px 18px; }
+      body { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── サイドナビ ── -->
+<aside id="sidebar">
+  <h1>Web開発<br>ハンドブック<br>（フロントエンド）</h1>
+  <nav>
+    <ul>
+
+      <li class="nav-group">JavaScript</li>
+      <li><a href="#" data-target="js-basics">📌 JS 基礎</a></li>
+      <li><a href="#" data-target="js-functions">🔧 関数</a></li>
+      <li><a href="#" data-target="js-arrays">📋 配列・オブジェクト</a></li>
+      <li><a href="#" data-target="js-async">⏳ 非同期処理</a></li>
+      <li><a href="#" data-target="js-modern">✨ モダン構文（ES6+）</a></li>
+      <li><a href="#" data-target="js-dom">🌳 DOM 操作</a></li>
+
+      <li class="nav-group">TypeScript</li>
+      <li><a href="#" data-target="ts-basics">📘 TS 基礎</a></li>
+      <li><a href="#" data-target="ts-types">🏷 型定義</a></li>
+      <li><a href="#" data-target="ts-utility">🔩 ユーティリティ型</a></li>
+      <li><a href="#" data-target="ts-react">⚛️ React + TypeScript</a></li>
+
+      <li class="nav-group">React</li>
+      <li><a href="#" data-target="react-overview">⚛️ React 概要</a></li>
+      <li><a href="#" data-target="react-components">🧩 コンポーネント・Props</a></li>
+      <li><a href="#" data-target="react-state">🔄 State・イベント</a></li>
+      <li><a href="#" data-target="react-hooks">🪝 Hooks</a></li>
+      <li><a href="#" data-target="react-context">🌐 Context</a></li>
+
+      <li class="nav-group">Next.js</li>
+      <li><a href="#" data-target="nextjs-overview" class="active">🚀 概要・セットアップ</a></li>
+      <li><a href="#" data-target="nextjs-routing">🗺 ルーティング</a></li>
+      <li><a href="#" data-target="nextjs-components">🧩 Server / Client Components</a></li>
+      <li><a href="#" data-target="nextjs-data">📡 データフェッチ</a></li>
+      <li><a href="#" data-target="nextjs-rendering">🖥 レンダリング</a></li>
+      <li><a href="#" data-target="nextjs-layout">🎨 レイアウト・スタイル</a></li>
+
+      <li class="nav-group">スタイリング</li>
+      <li><a href="#" data-target="style-modules">📦 CSS モジュール</a></li>
+      <li><a href="#" data-target="style-tailwind">💨 Tailwind CSS</a></li>
+      <li><a href="#" data-target="style-layout">📐 Flexbox・Grid</a></li>
+
+      <li class="nav-group">ツール・環境</li>
+      <li><a href="#" data-target="tool-npm">📦 npm</a></li>
+      <li><a href="#" data-target="tool-vite">⚡ Vite</a></li>
+      <li><a href="#" data-target="tool-lint">🔍 ESLint・Prettier</a></li>
+
+    </ul>
+  </nav>
+</aside>
+
+<!-- ── メインコンテンツ ── -->
+<main id="main">
+  <div id="content-area">
+    <div id="loading">
+      <div class="spinner"></div>
+      読み込み中...
+    </div>
+  </div>
+</main>
+
+<script>
+  const links = document.querySelectorAll('#sidebar nav a[data-target]');
+  const contentArea = document.getElementById('content-area');
+  const cache = {};
+
+  async function loadSection(target) {
+    if (cache[target]) {
+      contentArea.innerHTML = cache[target];
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    contentArea.innerHTML = '<div id="loading"><div class="spinner"></div>読み込み中...</div>';
+
+    try {
+      const res = await fetch(`sections/${target}.html`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      cache[target] = html;
+      contentArea.innerHTML = html;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      contentArea.innerHTML = `
+        <div class="card">
+          <h3>準備中 / 読み込みエラー</h3>
+          <p>セクション「${target}」はまだ作成中か、読み込みに失敗しました。</p>
+          <p style="margin-top:8px;font-size:0.85rem;color:#94a3b8;">${e.message}</p>
+          <div class="tip" style="margin-top:12px">
+            <strong>ヒント：</strong> ローカルファイルとして直接開いている場合は、
+            ローカルサーバー経由で開いてください。<br>
+            例: <code>npx serve .</code> または VS Code の Live Server 拡張機能
+          </div>
+        </div>`;
+    }
+  }
+
+  links.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = this.dataset.target;
+
+      links.forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+
+      loadSection(target);
+    });
+  });
+
+  // 初期ロード（Next.js 概要から開始）
+  loadSection('nextjs-overview');
+</script>
+
+</body>
+</html>

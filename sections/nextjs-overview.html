@@ -1,0 +1,209 @@
+<div class="section-header">
+  <div class="icon">🚀</div>
+  <h2>Next.js 概要・セットアップ</h2>
+</div>
+
+<!-- Next.js とは -->
+<div class="card">
+  <h3>Next.js とは</h3>
+  <p>
+    Next.js は <strong>React をベースにしたフルスタック Web フレームワーク</strong>です。
+    Vercel 社が開発・メンテナンスしており、SSR・SSG・ISR などの多様なレンダリング方式に対応します。
+    「React だけでは足りない部分」を補う形で設計されています。
+  </p>
+  <table style="margin-top:14px">
+    <tr><th>機能</th><th>素の React</th><th>Next.js</th></tr>
+    <tr><td>ルーティング</td><td>react-router などを別途導入</td><td>ファイルシステムが自動でルートを生成</td></tr>
+    <tr><td>レンダリング</td><td>CSR のみ（クライアント側）</td><td>SSR・SSG・ISR・CSR を使い分け可能</td></tr>
+    <tr><td>API 実装</td><td>バックエンドは別サーバーが必要</td><td>Route Handlers で同プロジェクトに同居</td></tr>
+    <tr><td>パフォーマンス</td><td>自分で最適化が必要</td><td>画像最適化・コード分割などが標準搭載</td></tr>
+    <tr><td>SEO 対応</td><td>HTML がほぼ空なのでSEOに不利</td><td>サーバーで HTML を生成するため SEO に有利</td></tr>
+  </table>
+</div>
+
+<!-- Pages Router vs App Router -->
+<div class="card">
+  <h3>Pages Router と App Router の違い</h3>
+  <p>
+    Next.js には <strong>2 種類のルーター</strong>があります。
+    Next.js 13（2022 年）で App Router が導入され、現在は App Router が推奨です。
+  </p>
+  <table style="margin-top:14px">
+    <tr><th></th><th>Pages Router（旧）</th><th>App Router（新・推奨）</th></tr>
+    <tr><td>導入バージョン</td><td>Next.js 初期から</td><td>Next.js 13〜</td></tr>
+    <tr><td>ルートの場所</td><td><code>pages/</code> ディレクトリ</td><td><code>app/</code> ディレクトリ</td></tr>
+    <tr><td>コンポーネント</td><td>すべて Client Component</td><td>デフォルトが Server Component</td></tr>
+    <tr><td>レイアウト</td><td><code>_app.tsx</code> で管理</td><td>各ディレクトリに <code>layout.tsx</code></td></tr>
+    <tr><td>データフェッチ</td><td><code>getServerSideProps</code> / <code>getStaticProps</code></td><td><code>fetch()</code> を直接使用</td></tr>
+    <tr><td>現在の推奨度</td><td>メンテナンスモード</td><td>推奨・積極的に開発中</td></tr>
+  </table>
+  <div class="tip" style="margin-top:12px">
+    <strong>これから学ぶなら App Router：</strong>
+    新規プロジェクトは App Router で始めましょう。本ハンドブックも App Router を前提に解説します。
+  </div>
+</div>
+
+<!-- プロジェクト作成 -->
+<div class="card">
+  <h3>プロジェクトの作成</h3>
+  <p><code>create-next-app</code> コマンド一発でプロジェクトを作成できます。</p>
+  <pre><code>npx create-next-app@latest my-app</code></pre>
+  <p style="margin-top:10px">実行するといくつか質問されます：</p>
+  <pre><code>Would you like to use TypeScript?          › Yes  ← 推奨
+Would you like to use ESLint?              › Yes  ← 推奨
+Would you like to use Tailwind CSS?        › Yes（好みで）
+Would you like your code inside a `src/` directory? › No（好みで）
+Would you like to use App Router?          › Yes  ← 必ず Yes
+Would you like to use Turbopack?           › Yes  ← 推奨（高速ビルド）
+Would you like to customize the import alias? › No（最初はデフォルトで OK）</code></pre>
+  <div class="tip">
+    <strong>TypeScript を選ぶ理由：</strong>
+    Next.js は TypeScript との親和性が非常に高く、ほぼすべての公式ドキュメントも TypeScript で書かれています。
+    JavaScript で始めても後から TypeScript に移行できますが、最初から TypeScript で始めることを推奨します。
+  </div>
+</div>
+
+<!-- ディレクトリ構成 -->
+<div class="card">
+  <h3>プロジェクトのディレクトリ構成</h3>
+  <p>作成直後のディレクトリ構成は以下の通りです。</p>
+  <pre><code>my-app/
+├── app/                    ← ルート・ページの定義（App Router の中心）
+│   ├── layout.tsx          ← 全ページ共通のレイアウト
+│   ├── page.tsx            ← トップページ（/ に対応）
+│   ├── globals.css         ← グローバルCSS
+│   └── favicon.ico
+│
+├── public/                 ← 静的ファイル（画像・フォントなど）
+│   └── next.svg
+│
+├── next.config.ts          ← Next.js の設定ファイル
+├── tsconfig.json           ← TypeScript の設定ファイル
+├── package.json
+└── package-lock.json</code></pre>
+
+  <h4>app/ ディレクトリを掘り下げると</h4>
+  <pre><code>app/
+├── layout.tsx              ← ルートレイアウト（&lt;html&gt;&lt;body&gt; を含む）
+├── page.tsx                ← / ページ
+├── globals.css
+│
+├── about/
+│   └── page.tsx            ← /about ページ
+│
+└── blog/
+    ├── page.tsx            ← /blog ページ
+    └── [slug]/
+        └── page.tsx        ← /blog/any-slug ページ（動的ルート）</code></pre>
+  <div class="tip">
+    <strong>ルールは 1 つ：</strong>
+    <code>app/</code> 以下のディレクトリ構造がそのままURLになります。
+    ページを作りたい場所に <code>page.tsx</code> を置くだけで OK です。
+  </div>
+</div>
+
+<!-- 特殊ファイル -->
+<div class="card">
+  <h3>app/ ディレクトリの特殊ファイル</h3>
+  <p>Next.js では、特定のファイル名に特別な意味があります。</p>
+  <table>
+    <tr><th>ファイル名</th><th>役割</th><th>必須</th></tr>
+    <tr><td><code>page.tsx</code></td><td>そのルートの UI（これがないとページは存在しない）</td><td>Yes</td></tr>
+    <tr><td><code>layout.tsx</code></td><td>子ページを包む共通レイアウト（ナビバーなど）</td><td>ルートのみ必須</td></tr>
+    <tr><td><code>loading.tsx</code></td><td>ページ読み込み中に表示されるローディング UI</td><td>No</td></tr>
+    <tr><td><code>error.tsx</code></td><td>エラー発生時に表示される UI（Client Component 必須）</td><td>No</td></tr>
+    <tr><td><code>not-found.tsx</code></td><td>404 ページの UI</td><td>No</td></tr>
+    <tr><td><code>route.ts</code></td><td>API エンドポイント（Route Handler）</td><td>No</td></tr>
+    <tr><td><code>template.tsx</code></td><td>layout と似るが、ページ遷移のたびに再マウントされる</td><td>No</td></tr>
+  </table>
+
+  <h4>page.tsx の基本形</h4>
+  <pre><code>// app/page.tsx
+export default function HomePage() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Hello, Next.js!&lt;/h1&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+
+  <h4>layout.tsx の基本形</h4>
+  <pre><code>// app/layout.tsx
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'My App',
+  description: '説明文',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    &lt;html lang="ja"&gt;
+      &lt;body&gt;
+        &lt;header&gt;ヘッダー&lt;/header&gt;
+        {children}  {/* ← ここに各ページの内容が入る */}
+        &lt;footer&gt;フッター&lt;/footer&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre>
+</div>
+
+<!-- 開発サーバー起動 -->
+<div class="card">
+  <h3>開発サーバーの起動とビルド</h3>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>npm run dev</code></td><td>開発サーバーを起動（http://localhost:3000）ホットリロード付き</td></tr>
+    <tr><td><code>npm run build</code></td><td>本番用ビルドを生成（<code>.next/</code> フォルダに出力）</td></tr>
+    <tr><td><code>npm run start</code></td><td>本番ビルドをサーバーで起動（build 後に実行）</td></tr>
+    <tr><td><code>npm run lint</code></td><td>ESLint でコードチェック</td></tr>
+  </table>
+  <pre><code>cd my-app
+npm run dev
+
+# ターミナルに以下が表示されれば成功
+#  ▲ Next.js 15.x.x
+#  - Local:   http://localhost:3000
+#  - Ready in 1234ms</code></pre>
+</div>
+
+<!-- React との関係 -->
+<div class="card">
+  <h3>React と Next.js の関係</h3>
+  <p>
+    Next.js は React の<strong>上位互換</strong>です。React の知識はそのまま使えます。
+    Next.js が担うのは、React では提供されない「インフラ部分」です。
+  </p>
+  <pre><code>React（UIを作る技術）
+  ├── コンポーネント
+  ├── State / Props
+  └── Hooks
+
+Next.js（React をベースにしたフレームワーク）
+  ├── ルーティング（ページ遷移）
+  ├── レンダリング（SSR / SSG / ISR）
+  ├── API Routes（バックエンド）
+  ├── 画像・フォント最適化
+  └── デプロイ（Vercel と連携）</code></pre>
+
+  <div class="tip">
+    <strong>学習の流れ：</strong>
+    React の基本（コンポーネント・State・Props・Hooks）を理解してから Next.js を学ぶと理解が深まります。
+    ただし、最初から Next.js を触りながら React を覚えることも一般的なアプローチです。
+  </div>
+</div>
+
+<!-- まとめ -->
+<div class="tip">
+  <strong>まとめ：</strong><br>
+  ① Next.js = React ベースのフルスタックフレームワーク<br>
+  ② App Router（<code>app/</code> ディレクトリ）が現在の推奨スタイル<br>
+  ③ <code>page.tsx</code> を置くだけでページが作れる（ファイルシステムルーティング）<br>
+  ④ <code>layout.tsx</code> で複数ページ共通のレイアウトを管理<br>
+  ⑤ <code>npx create-next-app@latest</code> で TypeScript + App Router を選んで始める
+</div>
